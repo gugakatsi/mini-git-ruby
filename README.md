@@ -1,4 +1,4 @@
-![progress-banner](https://codecrafters.io/landing/images/default_progress_banners/git.png)
+[![progress-banner](https://app.codecrafters.io/progress/git/07495d22-aba9-4029-9511-e6cdbb72f344)](https://app.codecrafters.io/users/gugakatsi)
 
 This is a starting point for Ruby solutions to the
 ["Build Your Own Git" Challenge](https://codecrafters.io/challenges/git).
