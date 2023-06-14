@@ -61,7 +61,6 @@ end
 def cat_type(argv) 
   puts "executing cat-type"
 end
-
 # hash-object
 def hash_object(command, argv)
   content = ""
@@ -81,7 +80,55 @@ def hash_object(command, argv)
       create_blob_object(sha, content)
     end
   end
+end
 
+# tree ls 
+def tree_list(command, argv)
+  if is_command_option(argv[1])
+    if argv[1] == "--name-only"
+      tree_ls_names(argv)
+    end
+  end
+end
+
+def tree_ls_names(argv)
+  sha = argv[2]
+  dir = ".git/objects/#{sha.slice(0, 2)}"
+  file_path = "#{dir}/#{sha.slice(2, sha.size)}"
+  
+  begin
+    content_from_file = File.binread(file_path)
+    decompressed_content = Zlib::Inflate.inflate(content_from_file)
+
+    header, contents = decompressed_content.split(/\0/, 2)
+    contents = contents.split(/\s/)[1..]
+    results = []
+    contents.each do |content|
+      result = content.split(/\0/).first
+      results << result if result.ascii_only?
+    end
+    
+    puts results.sort
+  rescue => e
+    puts "Error: #{e.message}"
+  end
+
+end
+
+def escape_non_printable_characters(data)
+  data.bytes.map do |byte|
+    if byte >= 32 && byte < 127
+      byte.chr
+    else
+      "\\x#{byte.to_s(16).rjust(2, '0')}"
+    end
+  end.join
+end
+
+def tree_ls
+end
+
+def tree_format_content
 end
 
 # meta helpers
@@ -165,6 +212,8 @@ when "cat-file"
   cat(command, ARGV)
 when "hash-object"
   hash_object(command, ARGV)
+when "ls-tree"
+  tree_list(command, ARGV)
 else
   raise RuntimeError.new("Unknown command #{ARGV}")
 end
