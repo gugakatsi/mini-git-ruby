@@ -97,7 +97,7 @@ def tree_ls_names(argv)
   file_path = "#{dir}/#{sha.slice(2, sha.size)}"
   
   begin
-    content_from_file = File.binread(file_path)
+    content_from_file = File.read(file_path)
     decompressed_content = Zlib::Inflate.inflate(content_from_file)
 
     header, contents = decompressed_content.split(/\0/, 2)
