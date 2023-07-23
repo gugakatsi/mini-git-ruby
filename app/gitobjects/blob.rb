@@ -6,6 +6,12 @@ class Blob
     self.root = root
   end
 
+  def gen_sha_and_write_to_file(type, content)
+    sha = self.root.sha_utils.generate_sha_for(content, type)
+    write_to_file(sha)
+    sha[:sha]
+  end
+
   def write_to_file(sha)
     # create file
     dir = ".git/objects/#{sha[:sha_prefix]}"

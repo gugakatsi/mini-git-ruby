@@ -1,4 +1,3 @@
-# frozen_string_literal: true
 class Tree
   attr_accessor :root
 
@@ -24,7 +23,7 @@ class Tree
         result = content.split(/\0/).first
         results << result if result.ascii_only?
       end
-      
+
       puts results.sort
     rescue => e
       puts "Error: #{e.message}"
@@ -32,9 +31,7 @@ class Tree
   end
 
   def write(dir)
-    tree = get_tree_content(dir)
-    self.root.blob.create_blob_object(tree[:sha_meta], "#{tree[:sha_meta][:header]}#{tree[:sha_meta][:content]}")
-    puts "#{tree[:sha_meta][:sha]}"
+    print get_tree_content(Dir.pwd).split(/\0/).last
   end
 
   def get_tree_content(dir)
@@ -65,36 +62,22 @@ class Tree
     # 2. Generate/write entries < list of <mode/type/sha/filename> >
     # 3. Append entries to header: tree [content_size]\0 [entries]
     # 4. print
-
-    entries = ""
-    content_size = 0
-
-    Dir.glob('*', base: dir).each do |path|
-      file_path = File.join(dir, path)
-      is_dir = File.directory?(file_path)
-
-      gom = is_dir ?
-              self.get_tree_content(file_path)
-              :
-              self.root.git_meta_utils.get_file_meta(file_path)
-      entry_str = "#{gom[:mode]} #{gom[:name]}\0 #{[gom[:sha_meta][:sha]].pack('H*')}"
-
-      content_size += gom[:sha_meta][:sha_gen_source].length
-
-      entries << entry_str
+    tree_entries = ""
+    dir_children = Dir.children(dir).sort
+    dir_children.each do |f|
+      next if f.start_with?(".")
+      #p f
+      path = "#{dir}/#{f}"
+      if FileTest.directory?(path)
+        binaries = [get_tree_content(path)].pack("H*")
+        tree_entries << "40000 #{File.basename(path)}\0#{binaries}"
+      elsif FileTest.file?(path)
+        binaries = [
+          self.root.blob.gen_sha_and_write_to_file("blob", self.root.git_file_utils.read_raw(path))
+        ].pack("H*")
+        tree_entries << "100644 #{File.basename(path)}\0#{binaries}"
+      end
     end
-
-
-    # TODO write tree obj to file
-    # generate sha
-    tree_sha_meta = get_sha_from(entries, "tree")
-
-    {
-      content_size: content_size,
-      mode: sprintf("%02d%04o", File.directory?(dir) ? 4 : 10, File.stat(dir).mode & 07777),
-      type: "tree",
-      name: File.basename(dir),
-      sha_meta: tree_sha_meta
-    }
+    self.root.blob.gen_sha_and_write_to_file("tree", tree_entries)
   end
 end
