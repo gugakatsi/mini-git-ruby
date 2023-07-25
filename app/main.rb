@@ -116,6 +116,8 @@ case command
 when "init"
   # init(ARGV)
   app_process.init_command.init_repository(ARGV)
+when "clone"
+  app_process.clone_command.clone('', ARGV)
 when "cat-file"
   # cat(command, ARGV)
   app_process.cat_command.cat('', ARGV)
