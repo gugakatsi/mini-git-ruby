@@ -4,6 +4,7 @@ require_relative '../commands/hash_command'
 require_relative '../commands/init_command'
 require_relative '../commands/list_command'
 require_relative '../commands/write_command'
+require_relative '../commands/commit-tree-command'
 
 require_relative '../gitfileutils/git_file_utils'
 require_relative '../gitfileutils/git_meta_utils'
@@ -11,10 +12,12 @@ require_relative '../gitfileutils/sha_utils'
 
 require_relative '../gitobjects/blob'
 require_relative '../gitobjects/tree'
+require_relative '../gitobjects/commit'
 
 class GitAppProcess
   attr_accessor :cat_command, :hash_command, :init_command, :list_command, :write_command,
-                :blob, :tree,
+                :commit_tree_command,
+                :blob, :tree, :commit,
                 :git_file_utils, :git_meta_utils, :sha_utils
 
   def initialize
@@ -29,11 +32,13 @@ class GitAppProcess
     self.init_command = InitCommand.new(self)
     self.list_command = ListCommand.new(self)
     self.write_command = WriteCommand.new(self)
+    self.commit_tree_command = CommitTreeCommand.new(self)
   end
 
   def init_git_objects
     self.blob = Blob.new(self)
     self.tree = Tree.new(self)
+    self.commit = Commit.new(self)
   end
 
   def init_git_utils

@@ -1,6 +1,7 @@
 require 'zlib'
 require 'digest/sha1'
 require 'fileutils'
+require 'time'
 
 require_relative './application/git_app_process.rb'
 
@@ -127,6 +128,8 @@ when "ls-tree"
 when "write-tree"
   # write_tree(".")
   app_process.write_command.write_tree('', ARGV)
+when "commit-tree"
+  app_process.commit_tree_command.commit_tree('', ARGV)
 else
   raise RuntimeError.new("Unknown command #{ARGV}")
 end
